@@ -16,7 +16,6 @@ on:
 permissions:
   contents: write
   pages: write
-  id-token: write
 
 concurrency:
   group: topla
@@ -48,20 +47,9 @@ jobs:
           if git diff --cached --quiet; then echo "Değişiklik yok"; exit 0; fi
           git commit -q -m "Veri güncellendi"
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
-      - name: Pages için hazırla
-        if: ${{ !inputs.yokla && !github.event.repository.private }}
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-
-  yayinla:
-    needs: topla
-    if: ${{ !inputs.yokla && !github.event.repository.private }}
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.yayin.outputs.page_url }}
-    steps:
-      - name: Yayınla
-        id: yayin
-        uses: actions/deploy-pages@v4
+      - name: Siteyi yeniden derlet
+        if: ${{ !inputs.yokla }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" --silent || true

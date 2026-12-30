@@ -17,6 +17,6 @@ X gönderilerini okumak ücretli API ister (okunan gönderi başına ücret). De
 
 ## Yayın
 
-Depo ayarlarında Pages kaynağı "GitHub Actions" olmalıdır. İş akışı veriyi topladıktan sonra siteyi kendisi yayınlar.
+Pages main dalının kökünden yayınlanır. İş akışı veriyi kaydettikten sonra sitenin yeniden derlenmesini ister.
 
 Geliştiren: Ali Eren Demir
