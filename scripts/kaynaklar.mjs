@@ -1,6 +1,7 @@
 // Akademik Gündem kaynak listesi.
 // Her kaynaktan yalnızca başlık, tarih, kısa özet (en çok 240 karakter) ve kaynağa bağlantı alınır. Tam metin kopyalanmaz.
-// kategori: haber | kurum | ilan | firsat | sosyal
+// kategori: haber | kurum | ilan | firsat | sosyal | turkiye | dunya
+// genel: true olan kaynaklarda akademik ilgi süzgeci uygulanmaz (Türkiye ve dünya gündemi).
 const gn = (q) =>
   "https://news.google.com/rss/search?q=" + encodeURIComponent(q + " when:7d") + "&hl=tr&gl=TR&ceid=TR:tr";
 
@@ -31,6 +32,14 @@ export const KAYNAKLAR = [
   { id: "gn-cagri", ad: "Basın", tur: "rss", kategori: "firsat", url: gn('TÜBİTAK çağrı OR "başvuruları başladı" burs akademik') },
   { id: "gn-ab", ad: "Basın", tur: "rss", kategori: "firsat", url: gn('"Ufuk Avrupa" OR "Horizon Europe" OR Erasmus+ çağrı') },
   { id: "gn-kongre", ad: "Basın", tur: "rss", kategori: "firsat", url: gn('"bildiri çağrısı" OR "uluslararası kongre" OR sempozyum akademik') },
+
+  // Türkiye ve dünya gündemi (yayıncıların kendi RSS akışları ve Google Haberler'in öne çıkan başlıkları)
+  { id: "gn-turkiye", ad: "Basın", tur: "rss", kategori: "turkiye", genel: true, azami: 25, url: "https://news.google.com/rss/headlines/section/geo/T%C3%BCrkiye?hl=tr&gl=TR&ceid=TR:tr" },
+  { id: "gn-manset", ad: "Basın", tur: "rss", kategori: "turkiye", genel: true, azami: 25, url: "https://news.google.com/rss?hl=tr&gl=TR&ceid=TR:tr" },
+  { id: "aa-guncel", ad: "Anadolu Ajansı", tur: "rss", kategori: "turkiye", genel: true, azami: 20, url: "https://www.aa.com.tr/tr/rss/default?cat=guncel" },
+  { id: "gn-dunya", ad: "Basın", tur: "rss", kategori: "dunya", genel: true, azami: 25, url: "https://news.google.com/rss/headlines/section/topic/WORLD?hl=tr&gl=TR&ceid=TR:tr" },
+  { id: "bbc-turkce", ad: "BBC Türkçe", tur: "rss", kategori: "dunya", genel: true, azami: 20, url: "https://feeds.bbci.co.uk/turkce/rss.xml" },
+  { id: "dw-turkce", ad: "DW Türkçe", tur: "rss", kategori: "dunya", genel: true, azami: 20, url: "https://rss.dw.com/rdf/rss-tur-all" },
 
   // Sosyal gündem: Bluesky açık arama (ücretsiz, anahtarsız)
   { id: "bsky-yok", ad: "Bluesky", tur: "bsky", kategori: "sosyal", sorgu: "YÖK" },

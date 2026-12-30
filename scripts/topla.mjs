@@ -13,7 +13,7 @@ const VERI = KOK + "data/";
 const UA = "Mozilla/5.0 (compatible; AkademikGundem/1.0; +https://alierendemir.github.io/akademik-gundem/)";
 const GUN = 86400000;
 const SAKLA_GUN = 45; // arşivde tutulan süre
-const AZAMI = 900; // uygulamaya giden en çok öğe
+const AZAMI = 1200; // uygulamaya giden en çok öğe
 const OZET = 240;
 
 // ---------- yardımcılar ----------
@@ -401,9 +401,10 @@ async function main() {
       continue;
     }
     let sayi = 0;
-    for (const o of ogeler) {
+    const sinirli = k.azami ? ogeler.slice(0, k.azami) : ogeler;
+    for (const o of sinirli) {
       if (!o.url || !o.baslik || !/^https:\/\//.test(o.url)) continue;
-      if (k.tur === "rss" && !ILGI.test(o.baslik)) continue;
+      if (k.tur === "rss" && !k.genel && !ILGI.test(o.baslik)) continue;
       const id = kimlik(o.url);
       const kayit = arsiv[id];
       const tarih = makulTarih(tarihCoz(o.tarih), simdi);
@@ -442,7 +443,8 @@ async function main() {
   // eski kayıtları temizle
   for (const [id, o] of Object.entries(arsiv)) {
     const yas = simdi - Math.max(new Date(o.tarih).getTime(), o.kategori === "sosyal" ? 0 : o.ilk - 7 * GUN);
-    if (yas > SAKLA_GUN * GUN || (o.kategori === "sosyal" && simdi - new Date(o.tarih).getTime() > 10 * GUN)) delete arsiv[id];
+    const genelEski = (o.kategori === "turkiye" || o.kategori === "dunya") && simdi - Math.max(new Date(o.tarih).getTime(), o.sonGorulme || 0) > 4 * GUN;
+    if (yas > SAKLA_GUN * GUN || genelEski || (o.kategori === "sosyal" && simdi - new Date(o.tarih).getTime() > 10 * GUN)) delete arsiv[id];
   }
 
   // aynı haberi farklı yayınlardan bir kez göster (başlık benzerliği)

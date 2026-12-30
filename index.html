@@ -56,7 +56,7 @@ main{max-width:820px;margin:0 auto;padding:10px 12px}
 .kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:12px;padding:12px 14px 8px;margin-bottom:8px;position:relative}
 .kart .ust2{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--soluk);margin-bottom:4px;flex-wrap:wrap}
 .rozet{font-weight:700;font-size:.72rem;letter-spacing:.3px;text-transform:uppercase;color:var(--r,var(--ana))}
-.r-haber{--r:var(--haber)}.r-kurum{--r:var(--kurum)}.r-ilan{--r:var(--ilan)}.r-firsat{--r:var(--firsat)}.r-sosyal{--r:var(--sosyal)}
+.r-haber{--r:var(--haber)}.r-kurum{--r:var(--kurum)}.r-ilan{--r:var(--ilan)}.r-firsat{--r:var(--firsat)}.r-sosyal{--r:var(--sosyal)}.r-turkiye{--r:#b03a2e}.r-dunya{--r:#3c6e71}
 .kart{border-left:4px solid var(--r,var(--cizgi))}
 .yeni::after{content:"Yeni";background:var(--yeni);color:#fff;border-radius:6px;font-size:.66rem;padding:1px 6px;font-weight:700;margin-left:2px}
 .kart h2{font-size:1.02rem;margin:0 0 4px;font-weight:600;line-height:1.35}
@@ -138,7 +138,7 @@ footer a{color:var(--soluk)}
  <section class="sayfa" id="s-hakkinda" hidden aria-label="Hakkında">
   <div class="kutu">
    <h3>Akademik Gündem</h3>
-   <p>Yükseköğretimle ilgili haberleri, kurum duyurularını, akademik kadro ilanlarını, burs ve proje çağrılarını tek yerde toplar. Reklam yok, üyelik yok, çerez yok.</p>
+   <p>Yükseköğretimle ilgili haberleri, kurum duyurularını, akademik kadro ilanlarını, burs ve proje çağrılarını tek yerde toplar. Türkiye ve dünyanın öne çıkan haberleri de ayrı bölümlerde. Reklam yok, üyelik yok, çerez yok.</p>
    <p>Liste her yarım saatte bir kendiliğinden güncellenir. Her başlık kaynağına gider. Uygulama yalnızca başlığı, tarihi ve kaynağın kendi kısa açıklamasını gösterir. Haberin tamamını okumak için kaynağa geçilir, içeriklerin hakları yayıncılarına aittir.</p>
    <div class="satir"><button class="dugme" id="temaDugme">Tema: Otomatik</button><button class="dugme" id="paylas2">Uygulamayı paylaş</button><button class="dugme" id="yukle2">Ana ekrana ekle</button></div>
   </div>
@@ -175,8 +175,9 @@ footer a{color:var(--soluk)}
 <script>
 (function(){
 "use strict";
-var KAT={tumu:"Tümü",haber:"Basın",kurum:"Kurumlar",ilan:"İlanlar",firsat:"Fırsatlar",sosyal:"Gündem"};
-var KAT_TEK={haber:"Basın",kurum:"Kurum",ilan:"İlan",firsat:"Fırsat",sosyal:"Gündem"};
+var KAT={tumu:"Akademi",haber:"Basın",kurum:"Kurumlar",ilan:"İlanlar",firsat:"Fırsatlar",sosyal:"Sosyal medya",turkiye:"Türkiye",dunya:"Dünya"};
+var GENEL={sosyal:1,turkiye:1,dunya:1};
+var KAT_TEK={haber:"Basın",kurum:"Kurum",ilan:"İlan",firsat:"Fırsat",sosyal:"Sosyal",turkiye:"Türkiye",dunya:"Dünya"};
 var X_ARAMA=[["YÖK","YÖK OR yükseköğretim lang:tr"],["#doçentlik","doçentlik lang:tr"],["Akademisyen","akademisyen OR akademisyenler lang:tr"],["Rektör","rektör OR rektörlük lang:tr"],["TÜBİTAK","TÜBİTAK lang:tr"],["Araştırma görevlisi","\"araştırma görevlisi\" lang:tr"],["Akademik ilan","\"öğretim üyesi\" ilan lang:tr"]];
 var SAYFA=40;
 var depo={al:function(k,v){try{var x=localStorage.getItem("ag:"+k);return x==null?v:JSON.parse(x)}catch(e){return v}},koy:function(k,v){try{localStorage.setItem("ag:"+k,JSON.stringify(v))}catch(e){}}};
@@ -212,7 +213,7 @@ function suzulmus(){
  return veri.ogeler.filter(function(o){
   if(kapali[o.s])return false;
   if(kat!=="tumu"&&o.k!==kat)return false;
-  if(kat==="tumu"&&o.k==="sosyal")return false;
+  if(kat==="tumu"&&GENEL[o.k])return false;
   if(parca.length){var m=kucuk(o.b+" "+(o.o||"")+" "+o.y);for(var i=0;i<parca.length;i++)if(m.indexOf(parca[i])<0)return false}
   return true;
  });
@@ -242,7 +243,7 @@ function ciz(){
  $("#liste").innerHTML=h.length?h.join(""):'<div class="bos">'+(aranan?"Aramana uyan başlık yok.":"Bu bölümde şu an gösterilecek bir şey yok.")+'</div>';
  $("#daha").hidden=l.length<=gosterilen;
  $("#gundemKutu").innerHTML=kat==="sosyal"?gundemKutusu():"";
- var sayilar={tumu:0};veri.ogeler.forEach(function(o){if(kapali[o.s])return;sayilar[o.k]=(sayilar[o.k]||0)+1;if(o.k!=="sosyal")sayilar.tumu++});
+ var sayilar={tumu:0};veri.ogeler.forEach(function(o){if(kapali[o.s])return;sayilar[o.k]=(sayilar[o.k]||0)+1;if(!GENEL[o.k])sayilar.tumu++});
  [].forEach.call(document.querySelectorAll(".cip"),function(c){var s=c.querySelector(".say");if(s)s.textContent=sayilar[c.dataset.kat]||0});
 }
 
@@ -259,14 +260,14 @@ function durumYaz(){
  if(!veri)return;
  $("#guncel").textContent="Güncellendi: "+goreli(veri.guncelleme);
  var eski=Date.now()-new Date(veri.guncelleme).getTime()>3*36e5;
- $("#durumSatiri").innerHTML=(eski?'<span>Liste '+esc(goreli(veri.guncelleme))+' güncellendi, kaynaklara şu an ulaşılamıyor olabilir.</span>':'')+(kat==="tumu"?'<span>Gündem bölümündeki sosyal medya paylaşımları ana akışta gösterilmez.</span>':'');
+ $("#durumSatiri").innerHTML=(eski?'<span>Liste '+esc(goreli(veri.guncelleme))+' güncellendi, kaynaklara şu an ulaşılamıyor olabilir.</span>':'')+(kat==="tumu"?'<span>Akademi akışı yükseköğretimle ilgili başlıkları gösterir. Türkiye ve dünya gündemi kendi bölümlerinde.</span>':'');
 }
 
 function kaynakListesi(){
  if(!durum){$("#kaynakListe").innerHTML="<li>Kaynak durumu okunamadı.</li>";return}
  var gruplar={};
  Object.keys(durum.kaynaklar).forEach(function(id){var d=durum.kaynaklar[id];(gruplar[id]=d)});
- var ADLAR={"yok-haber":"YÖK haberleri","yok-duyuru":"YÖK duyuruları","uak-haber":"ÜAK haberleri","uak-duyuru":"ÜAK duyuruları","tubitak-duyuru":"TÜBİTAK duyuru ve çağrıları","tubitak-haber":"TÜBİTAK haberleri","resmigazete":"Resmî Gazete (yönetmelik ve ilanlar)","gn-yok":"Basın: YÖK ve yükseköğretim","gn-rektor":"Basın: rektör atamaları","gn-akademisyen":"Basın: akademisyenler","gn-docentlik":"Basın: doçentlik ve ÜAK","gn-tubitak":"Basın: TÜBİTAK ve TÜBA","gn-ozgurluk":"Basın: akademik özgürlük ve liyakat","gn-maas":"Basın: maaş, teşvik, araştırma görevlileri","gn-ilan-ogretim-uyesi":"Basın: öğretim üyesi ilanları","gn-ilan-arastirma":"Basın: araştırma ve öğretim görevlisi ilanları","gn-cagri":"Basın: çağrılar ve burslar","gn-ab":"Basın: Ufuk Avrupa ve Erasmus+","gn-kongre":"Basın: kongre ve sempozyumlar","bsky-yok":"Bluesky: YÖK","bsky-akademisyen":"Bluesky: akademisyen","bsky-universite":"Bluesky: üniversite ve rektör","bsky-docentlik":"Bluesky: doçentlik","x-api":"X"};
+ var ADLAR={"yok-haber":"YÖK haberleri","yok-duyuru":"YÖK duyuruları","uak-haber":"ÜAK haberleri","uak-duyuru":"ÜAK duyuruları","tubitak-duyuru":"TÜBİTAK duyuru ve çağrıları","tubitak-haber":"TÜBİTAK haberleri","resmigazete":"Resmî Gazete (yönetmelik ve ilanlar)","gn-yok":"Basın: YÖK ve yükseköğretim","gn-rektor":"Basın: rektör atamaları","gn-akademisyen":"Basın: akademisyenler","gn-docentlik":"Basın: doçentlik ve ÜAK","gn-tubitak":"Basın: TÜBİTAK ve TÜBA","gn-ozgurluk":"Basın: akademik özgürlük ve liyakat","gn-maas":"Basın: maaş, teşvik, araştırma görevlileri","gn-ilan-ogretim-uyesi":"Basın: öğretim üyesi ilanları","gn-ilan-arastirma":"Basın: araştırma ve öğretim görevlisi ilanları","gn-cagri":"Basın: çağrılar ve burslar","gn-ab":"Basın: Ufuk Avrupa ve Erasmus+","gn-kongre":"Basın: kongre ve sempozyumlar","bsky-yok":"Bluesky: YÖK","bsky-akademisyen":"Bluesky: akademisyen","bsky-universite":"Bluesky: üniversite ve rektör","bsky-docentlik":"Bluesky: doçentlik","x-api":"X","gn-turkiye":"Türkiye: öne çıkanlar","gn-manset":"Türkiye: manşetler","aa-guncel":"Anadolu Ajansı: güncel","gn-dunya":"Dünya: öne çıkanlar","bbc-turkce":"BBC Türkçe","dw-turkce":"DW Türkçe"};
  $("#kaynakListe").innerHTML=Object.keys(gruplar).map(function(id){var d=gruplar[id];var cls=d.durum==="tamam"?"":(d.sonBasari?" hata":" yok");
   var alt=d.durum==="tamam"?(d.sayi+" başlık"):(d.sonBasari?"Son okunma: "+goreli(d.sonBasari):"Henüz okunamadı");
   return '<li><span class="nokta'+cls+'" aria-hidden="true"></span><label class="ad" for="k-'+esc(id)+'">'+esc(ADLAR[id]||id)+'<small>'+esc(alt)+'</small></label><input class="anahtar" type="checkbox" id="k-'+esc(id)+'" data-kaynak="'+esc(id)+'"'+(kapali[id]?"":" checked")+'></li>'}).join("");
