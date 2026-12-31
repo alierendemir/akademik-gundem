@@ -9,6 +9,10 @@ on:
         description: "Bağlantıları yazdır (hata ayıklama)"
         type: boolean
         default: false
+      kaynak:
+        description: "Yalnızca bu kaynak (boş: hepsi)"
+        type: string
+        default: ""
   push:
     branches: [main]
     paths-ignore: ["data/**"]
@@ -27,12 +31,16 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Kaynakları yokla
         if: ${{ inputs.yokla }}
         run: node scripts/topla.mjs --yokla
+        env:
+          SADECE_KAYNAK: ${{ inputs.kaynak }}
       - name: Kaynakları topla
         if: ${{ !inputs.yokla }}
         run: node scripts/topla.mjs
@@ -46,7 +54,12 @@ jobs:
           git add data
           if git diff --cached --quiet; then echo "Değişiklik yok"; exit 0; fi
           git commit -q -m "Veri güncellendi"
-          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
+          for i in 1 2 3; do
+            if git pull -q --rebase origin main && git push -q origin HEAD:main; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            # çakışmada bu çalışmanın verisi atılır, bir sonraki çalışma yeniden toplar
+            git reset -q --hard origin/main; exit 0
+          done
       - name: Siteyi yeniden derlet
         if: ${{ !inputs.yokla }}
         continue-on-error: true

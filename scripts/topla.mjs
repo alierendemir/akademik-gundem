@@ -4,10 +4,10 @@
 //           node scripts/topla.mjs --yokla  (HTML kaynaklarda bulunan bağlantıları yazdırır, hata ayıklama için)
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { KAYNAKLAR, KURALLAR, ILGI } from "./kaynaklar.mjs";
+import { KAYNAKLAR, KURALLAR, ILGI, SOSYAL_ILGI } from "./kaynaklar.mjs";
 
 const YOKLA = process.argv.includes("--yokla");
-const SADECE = (process.argv.find((a) => a.startsWith("--kaynak=")) || "").slice(9);
+const SADECE = (process.argv.find((a) => a.startsWith("--kaynak=")) || "").slice(9) || process.env.SADECE_KAYNAK || "";
 const KOK = new URL("..", import.meta.url).pathname;
 const VERI = KOK + "data/";
 const UA = "Mozilla/5.0 (compatible; AkademikGundem/1.0; +https://alierendemir.github.io/akademik-gundem/)";
@@ -209,14 +209,21 @@ async function htmlKaynak(k, arsiv, simdi) {
     let ozet = "";
     let baslik = o.baslik.replace(/\.{3}$|…$/, "").trim();
     if (eski) {
-      tarih = eski.tarih;
+      if (eski.tarihKaynak) tarih = eski.tarih;
       ozet = eski.ozet;
       if (eski.baslik && eski.baslik.length > baslik.length) baslik = eski.baslik;
-    } else if (k.detay && detaySay < 15) {
+    }
+    if (!tarih) {
+      const ipucuTarih = tarihCoz((o.ipucu.match(/\b\d{1,2}[./]\d{1,2}[./]20\d{2}\b/) || o.ipucu.match(/\b\d{1,2}\s+(Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık|Oca|Şub|Mar|Nis|May|Haz|Tem|Ağu|Eyl|Eki|Kas|Ara)\.?\s+20\d{2}\b/i) || [""])[0]);
+      if (ipucuTarih) tarih = ipucuTarih.toISOString();
+    }
+    let denendi = false;
+    if ((!eski || !eski.dd) && k.detay && detaySay < 40 && (!tarih || !ozet)) {
       detaySay++;
+      denendi = true;
       try {
         const d = metaOku(await getir(o.url, { zaman: 20000 }));
-        tarih = d.tarih;
+        if (d.tarih && tarihCoz(d.tarih)) tarih = d.tarih;
         ozet = d.ozet;
         if (d.baslik && d.baslik.length > baslik.length && !/^(YÖK|TÜBİTAK|ÜAK)$/i.test(d.baslik)) baslik = d.baslik.replace(/\s*[|–-]\s*(T\.C\.|Yükseköğretim Kurulu|TÜBİTAK|Üniversitelerarası Kurul).*$/i, "");
       } catch (e) {
@@ -224,7 +231,7 @@ async function htmlKaynak(k, arsiv, simdi) {
       }
       await bekle(400);
     }
-    sonuc.push({ baslik, url: o.url, tarih, ozet, yayin: k.ad });
+    sonuc.push({ baslik, url: o.url, tarih, ozet, yayin: k.ad, dd: denendi || !!(eski && eski.dd) });
   }
   return sonuc;
 }
@@ -306,9 +313,9 @@ async function bluesky(k) {
     const r = p.record || {};
     if (r.reply) continue;
     const etk = (p.likeCount || 0) + 2 * (p.repostCount || 0) + (p.replyCount || 0);
-    if (etk < 3) continue;
+    if (etk < 8) continue;
     const metin = (r.text || "").replace(/\s+/g, " ").trim();
-    if (metin.length < 30 || !ILGI.test(metin)) continue;
+    if (metin.length < 40 || !SOSYAL_ILGI.test(metin)) continue;
     const rkey = (p.uri || "").split("/").pop();
     const url = `https://bsky.app/profile/${p.author.handle}/post/${rkey}`;
     sonuc.push({
@@ -357,6 +364,7 @@ async function oku(dosya, varsayilan) {
 function kategoriBul(k, o) {
   if (o.kategori) return o.kategori;
   if (k.kategori === "kurum") for (const kural of KURALLAR) if (kural.re.test(o.baslik)) return kural.kategori;
+  if (k.kategori === "haber" && KURALLAR[0].re.test(o.baslik)) return "ilan";
   return k.kategori;
 }
 
@@ -405,6 +413,8 @@ async function main() {
     for (const o of sinirli) {
       if (!o.url || !o.baslik || !/^https:\/\//.test(o.url)) continue;
       if (k.tur === "rss" && !k.genel && !ILGI.test(o.baslik)) continue;
+      if (k.sart && !k.sart.test(o.baslik)) continue;
+      if (k.haric && k.haric.test(o.baslik)) continue;
       const id = kimlik(o.url);
       const kayit = arsiv[id];
       const tarih = makulTarih(tarihCoz(o.tarih), simdi);
@@ -415,6 +425,8 @@ async function main() {
           kayit.tarihKaynak = true;
         }
         if (o.etkilesim) kayit.etkilesim = o.etkilesim;
+        if (!kayit.ozet && o.ozet) kayit.ozet = kisalt(o.ozet);
+        if (o.dd) kayit.dd = true;
       } else {
         yeni++;
         arsiv[id] = {
@@ -430,6 +442,7 @@ async function main() {
           ilk: simdi,
           sonGorulme: simdi,
           ...(o.etkilesim ? { etkilesim: o.etkilesim } : {}),
+          ...(o.dd ? { dd: true } : {}),
         };
       }
       sayi++;

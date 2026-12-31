@@ -29,9 +29,9 @@ export const KAYNAKLAR = [
   { id: "gn-ilan-arastirma", ad: "Basın", tur: "rss", kategori: "ilan", url: gn('"araştırma görevlisi alım" OR "öğretim görevlisi alım" OR "akademik personel alım"') },
 
   // Fırsatlar: çağrı, burs, kongre
-  { id: "gn-cagri", ad: "Basın", tur: "rss", kategori: "firsat", url: gn('TÜBİTAK çağrı OR "başvuruları başladı" burs akademik') },
-  { id: "gn-ab", ad: "Basın", tur: "rss", kategori: "firsat", url: gn('"Ufuk Avrupa" OR "Horizon Europe" OR Erasmus+ çağrı') },
-  { id: "gn-kongre", ad: "Basın", tur: "rss", kategori: "firsat", url: gn('"bildiri çağrısı" OR "uluslararası kongre" OR sempozyum akademik') },
+  { id: "gn-cagri", ad: "Basın", tur: "rss", kategori: "firsat", url: gn('TÜBİTAK çağrı OR "başvuruları başladı" burs akademik'), sart: /(çağrı|burs|başvuru|destek|hibe|ödül)/i, haric: /(kolej|bursluluk sınavı|lise|ilkokul|ortaokul|ne kadar oldu|kaç TL)/i },
+  { id: "gn-ab", ad: "Basın", tur: "rss", kategori: "firsat", url: gn('"Ufuk Avrupa" OR "Horizon Europe" OR Erasmus+ çağrı'), sart: /(erasmus|ufuk avrupa|horizon|çağrı|hibe|proje)/i },
+  { id: "gn-kongre", ad: "Basın", tur: "rss", kategori: "firsat", url: gn('"bildiri çağrısı" OR "uluslararası kongre" OR sempozyum akademik'), sart: /(kongre|sempozyum|konferans|bildiri|çalıştay)/i },
 
   // Türkiye ve dünya gündemi (yayıncıların kendi RSS akışları ve Google Haberler'in öne çıkan başlıkları)
   { id: "gn-turkiye", ad: "Basın", tur: "rss", kategori: "turkiye", genel: true, azami: 25, url: "https://news.google.com/rss/headlines/section/geo/T%C3%BCrkiye?hl=tr&gl=TR&ceid=TR:tr" },
@@ -56,3 +56,6 @@ export const KURALLAR = [
 
 // Akademiyle ilgisi zayıf başlıkları eler (Google Haberler geniş sonuç verebiliyor).
 export const ILGI = /(üniversite|yükseköğretim|yök|akademi|akademisyen|öğretim (üyesi|görevlisi)|araştırma görevlisi|rektör|dekan|doçent|profesör|tübitak|tüba|üak|bilim|araştırma|lisansüstü|doktora|tez|burs|kongre|sempozyum|ilan|erasmus|ufuk avrupa|horizon|fakülte|kampüs|öğrenci)/i;
+
+// Sosyal medya için daha dar ilgi süzgeci.
+export const SOSYAL_ILGI = /(yök\b|yükseköğretim|akademisyen|akademide|akademik|üniversitelerde|üniversiteler|rektör|doçent|profesör|tübitak|araştırma görevlisi|öğretim üyesi|öğretim görevlisi|lisansüstü|doktora)/i;
