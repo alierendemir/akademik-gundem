@@ -33,9 +33,9 @@ export const KAYNAKLAR = [
   { id: "gn-ilan-arastirma", ad: "Basın", tur: "rss", kategori: "ilan", url: gn('"araştırma görevlisi alım" OR "öğretim görevlisi alım" OR "akademik personel alım"') },
 
   // Fırsatlar: çağrı, burs, kongre
-  { id: "gn-cagri", ad: "Basın", tur: "rss", kategori: "firsat", url: gn('TÜBİTAK çağrı OR "başvuruları başladı" burs akademik'), sart: /(çağrı|burs|başvuru|destek|hibe|ödül)/i, haric: /(kolej|bursluluk sınavı|lise|ilkokul|ortaokul|ne kadar oldu|kaç TL)/i },
+  { id: "gn-cagri", ad: "Basın", tur: "rss", kategori: "firsat", url: gn('"başvuruları başladı" TÜBİTAK OR burs OR doktora OR "yüksek lisans" OR akademik'), sart: /(çağrı|burs|başvuru|destek|hibe|ödül)/i, haric: /(kolej|bursluluk sınavı|lise|ilkokul|ortaokul|ne kadar oldu|kaç TL)/i },
   { id: "gn-ab", ad: "Basın", tur: "rss", kategori: "firsat", url: gn('"Ufuk Avrupa" OR "Horizon Europe" OR Erasmus+ çağrı'), sart: /(erasmus|ufuk avrupa|horizon|çağrı|hibe|proje)/i },
-  { id: "gn-kongre", ad: "Basın", tur: "rss", kategori: "firsat", url: gn('"bildiri çağrısı" OR "uluslararası kongre" OR sempozyum akademik'), sart: /(kongre|sempozyum|konferans|bildiri|çalıştay)/i },
+  { id: "gn-kongre", ad: "Basın", tur: "rss", kategori: "firsat", url: gn('"bildiri çağrısı" OR "uluslararası kongre" OR sempozyum akademik'), sart: /(bildiri (çağrısı|gönderim|özeti)|(kongre|sempozyum|konferans|çalıştay)(si|u|ı)? (düzenlenecek|başvuru|kayıt|için çağrı)|son başvuru|call for papers)/i },
 
   // Türkiye ve dünya gündemi (yayıncıların kendi RSS akışları ve Google Haberler'in öne çıkan başlıkları)
   { id: "gn-turkiye", ad: "Basın", tur: "rss", kategori: "turkiye", genel: true, azami: 30, haric: MAGAZIN, haricYayin: MAGAZIN_YAYIN, url: "https://news.google.com/rss/headlines/section/geo/T%C3%BCrkiye?hl=tr&gl=TR&ceid=TR:tr" },

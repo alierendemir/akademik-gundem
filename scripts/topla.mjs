@@ -103,7 +103,6 @@ function tarihCoz(s) {
 function makulTarih(d, simdi) {
   if (!d || isNaN(d)) return null;
   if (d.getTime() > simdi + 2 * GUN) return null; // gelecekte olamaz
-  if (d.getTime() < simdi - 3 * 365 * GUN) return null;
   return d;
 }
 
@@ -346,7 +345,7 @@ async function bluesky(k) {
     const r = p.record || {};
     if (r.reply) continue;
     const etk = (p.likeCount || 0) + 2 * (p.repostCount || 0) + (p.replyCount || 0);
-    if (etk < 8) continue;
+    if (etk < 15) continue;
     const metin = (r.text || "").replace(/\s+/g, " ").trim();
     if (metin.length < 40 || !SOSYAL_ILGI.test(kucukTr(metin))) continue;
     const rkey = (p.uri || "").split("/").pop();
