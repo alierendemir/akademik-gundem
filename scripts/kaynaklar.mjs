@@ -39,7 +39,6 @@ export const KAYNAKLAR = [
 
   // Türkiye ve dünya gündemi (yayıncıların kendi RSS akışları ve Google Haberler'in öne çıkan başlıkları)
   { id: "gn-turkiye", ad: "Basın", tur: "rss", kategori: "turkiye", genel: true, azami: 30, haric: MAGAZIN, haricYayin: MAGAZIN_YAYIN, url: "https://news.google.com/rss/headlines/section/geo/T%C3%BCrkiye?hl=tr&gl=TR&ceid=TR:tr" },
-  { id: "aa-politika", ad: "Anadolu Ajansı", tur: "rss", kategori: "turkiye", genel: true, azami: 15, url: "https://www.aa.com.tr/tr/rss/default?cat=politika" },
   { id: "aa-guncel", ad: "Anadolu Ajansı", tur: "rss", kategori: "turkiye", genel: true, azami: 20, url: "https://www.aa.com.tr/tr/rss/default?cat=guncel" },
   { id: "gn-dunya", ad: "Basın", tur: "rss", kategori: "dunya", genel: true, azami: 30, haric: MAGAZIN, haricYayin: MAGAZIN_YAYIN, url: "https://news.google.com/rss/headlines/section/topic/WORLD?hl=tr&gl=TR&ceid=TR:tr" },
   { id: "bbc-turkce", ad: "BBC Türkçe", tur: "rss", kategori: "dunya", genel: true, azami: 20, url: "https://feeds.bbci.co.uk/turkce/rss.xml" },

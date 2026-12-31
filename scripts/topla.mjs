@@ -71,6 +71,7 @@ function kisalt(s, n = OZET) {
   const k = s.slice(0, n);
   return k.slice(0, Math.max(k.lastIndexOf(" "), n - 30)).replace(/[\s,.;:–-]+$/, "") + "…";
 }
+const kucukTr = (t) => String(t || "").toLocaleLowerCase("tr");
 const kimlik = (url) => createHash("sha1").update(url).digest("hex").slice(0, 12);
 const etiket = (blok, ad) => {
   const m = blok.match(new RegExp("<" + ad + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + ad + ">", "i"));
@@ -213,7 +214,9 @@ async function htmlKaynak(k, arsiv, simdi) {
   }
   const sonuc = [];
   let detaySay = 0;
+  let sira = -1;
   for (const o of gorulen.values()) {
+    sira++;
     if (!o.baslik || o.baslik.length < 8) continue;
     const eski = arsiv[kimlik(o.url)];
     let tarih = "";
@@ -242,7 +245,14 @@ async function htmlKaynak(k, arsiv, simdi) {
       }
       await bekle(400);
     }
-    sonuc.push({ baslik, url: o.url, tarih, ozet, yayin: k.ad, dd: denendi || !!(eski && eski.dd) });
+    // tarihi bulunamayan öğe: listenin en üstündeyse ve başlıkta geçmiş bir yıl yoksa yeni sayılır, değilse eski
+    let eskiOlabilir = false;
+    if (!tarih) {
+      const yillar = (baslik.match(/\b20\d{2}\b/g) || []).map(Number);
+      const buYil = new Date(simdi).getFullYear();
+      eskiOlabilir = sira > 2 || (yillar.length > 0 && Math.max(...yillar) < buYil);
+    }
+    sonuc.push({ baslik, url: o.url, tarih, ozet, yayin: k.ad, dd: denendi || !!(eski && eski.dd), eskiOlabilir });
   }
   // sitenin genel açıklaması her sayfada aynıysa özet değildir
   const sayac = {};
@@ -293,14 +303,14 @@ async function resmiGazete(k, arsiv, simdi) {
         const metin = b.metin.replace(/^[^0-9A-Za-zÇĞİÖŞÜçğıöşü]+/, "").trim();
         if (metin.length < 6) continue;
         if (ad.tur === "ilan") {
-          if (!/(üniversite|teknoloji enstitüsü|yükseköğretim kurulu|bilimler akademisi)/i.test(metin)) continue;
+          if (!/(üniversite|teknoloji enstitüsü|yükseköğretim kurulu|bilimler akademisi)/i.test(kucukTr(metin))) continue;
           const kurum = metin.replace(/\s*(Rektörlüğünden|Başkanlığından)\s*:?\s*$/i, "").trim();
           const ek = /Rektörlüğünden/i.test(metin) ? " Rektörlüğü ilanı" : " ilanı";
           sonuc.push({ baslik: kurum + ek, url: b.url, tarih, ozet: `Resmî Gazete ${g}.${a}.${y}, Çeşitli İlanlar bölümü. İlan metni PDF olarak açılır.`, yayin: "Resmî Gazete", kategori: "ilan", grup: kod });
           ilanSay++;
           kurumlar.push(kurum);
         } else {
-          if (!RG_ILGI.test(metin)) continue;
+          if (!RG_ILGI.test(kucukTr(metin))) continue;
           sonuc.push({ baslik: metin, url: b.url, tarih, ozet: `Resmî Gazete ${g}.${a}.${y}`, yayin: "Resmî Gazete", kategori: "kurum" });
         }
       }
@@ -338,7 +348,7 @@ async function bluesky(k) {
     const etk = (p.likeCount || 0) + 2 * (p.repostCount || 0) + (p.replyCount || 0);
     if (etk < 8) continue;
     const metin = (r.text || "").replace(/\s+/g, " ").trim();
-    if (metin.length < 40 || !SOSYAL_ILGI.test(metin)) continue;
+    if (metin.length < 40 || !SOSYAL_ILGI.test(kucukTr(metin))) continue;
     const rkey = (p.uri || "").split("/").pop();
     const url = `https://bsky.app/profile/${p.author.handle}/post/${rkey}`;
     sonuc.push({
@@ -386,8 +396,8 @@ async function oku(dosya, varsayilan) {
 
 function kategoriBul(k, o) {
   if (o.kategori) return o.kategori;
-  if (k.kategori === "kurum") for (const kural of KURALLAR) if (kural.re.test(o.baslik)) return kural.kategori;
-  if (k.kategori === "haber" && KURALLAR[0].re.test(o.baslik)) return "ilan";
+  if (k.kategori === "kurum") for (const kural of KURALLAR) if (kural.re.test(kucukTr(o.baslik))) return kural.kategori;
+  if (k.kategori === "haber" && KURALLAR[0].re.test(kucukTr(o.baslik))) return "ilan";
   return k.kategori;
 }
 
@@ -435,9 +445,9 @@ async function main() {
     const sinirli = k.azami ? ogeler.slice(0, k.azami) : ogeler;
     for (const o of sinirli) {
       if (!o.url || !o.baslik || !/^https:\/\//.test(o.url)) continue;
-      if (k.tur === "rss" && !k.genel && !ILGI.test(o.baslik)) continue;
-      if (k.sart && !k.sart.test(o.baslik)) continue;
-      if (k.haric && k.haric.test(o.baslik)) continue;
+      if (k.tur === "rss" && !k.genel && !ILGI.test(kucukTr(o.baslik))) continue;
+      if (k.sart && !k.sart.test(kucukTr(o.baslik))) continue;
+      if (k.haric && k.haric.test(kucukTr(o.baslik))) continue;
       if (k.haricYayin && k.haricYayin.test(o.yayin || "")) continue;
       const id = kimlik(o.url);
       const kayit = arsiv[id];
@@ -462,7 +472,7 @@ async function main() {
           yayin: (o.yayin || k.ad).slice(0, 60),
           kaynak: k.id,
           kategori: kategoriBul(k, o),
-          tarih: (tarih || new Date(k.tur === "html" && !durumEski.kaynaklar?.[k.id]?.sonBasari ? simdi - 60 * GUN : simdi)).toISOString(),
+          tarih: (tarih || new Date(o.eskiOlabilir || (k.tur === "html" && !durumEski.kaynaklar?.[k.id]?.sonBasari) ? simdi - 60 * GUN : simdi)).toISOString(),
           tarihKaynak: !!tarih,
           ilk: simdi,
           sonGorulme: simdi,
@@ -486,7 +496,7 @@ async function main() {
   for (const [id, o] of Object.entries(arsiv)) {
     const k = kaynakHaritasi[o.kaynak];
     if (!k) { delete arsiv[id]; continue; }
-    if ((k.sart && !k.sart.test(o.baslik)) || (k.haric && k.haric.test(o.baslik)) || (k.haricYayin && k.haricYayin.test(o.yayin || "")) || (k.tur === "bsky" && !SOSYAL_ILGI.test(o.baslik))) delete arsiv[id];
+    if ((k.sart && !k.sart.test(kucukTr(o.baslik))) || (k.haric && k.haric.test(kucukTr(o.baslik))) || (k.haricYayin && k.haricYayin.test(o.yayin || "")) || (k.tur === "bsky" && !SOSYAL_ILGI.test(kucukTr(o.baslik)))) delete arsiv[id];
   }
   // eski kayıtları temizle
   for (const [id, o] of Object.entries(arsiv)) {
