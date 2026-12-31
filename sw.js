@@ -1,5 +1,5 @@
 // Uygulama kabuğu önbellekten, veri dosyaları her zaman önce ağdan gelir.
-const CACHE = "akademik-gundem-v1";
+const CACHE = "akademik-gundem-v2";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./aed-sayac.js?v=1", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-32.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
