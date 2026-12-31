@@ -213,7 +213,7 @@ function suzulmus(){
  return veri.ogeler.filter(function(o){
   if(kapali[o.s])return false;
   if(kat!=="tumu"&&o.k!==kat)return false;
-  if(kat==="tumu"&&GENEL[o.k])return false;
+  if(kat==="tumu"&&(GENEL[o.k]||o.g))return false;
   if(parca.length){var m=kucuk(o.b+" "+(o.o||"")+" "+o.y);for(var i=0;i<parca.length;i++)if(m.indexOf(parca[i])<0)return false}
   return true;
  });
@@ -243,7 +243,7 @@ function ciz(){
  $("#liste").innerHTML=h.length?h.join(""):'<div class="bos">'+(aranan?"Aramana uyan başlık yok.":"Bu bölümde şu an gösterilecek bir şey yok.")+'</div>';
  $("#daha").hidden=l.length<=gosterilen;
  $("#gundemKutu").innerHTML=kat==="sosyal"?gundemKutusu():"";
- var sayilar={tumu:0};veri.ogeler.forEach(function(o){if(kapali[o.s])return;sayilar[o.k]=(sayilar[o.k]||0)+1;if(!GENEL[o.k])sayilar.tumu++});
+ var sayilar={tumu:0};veri.ogeler.forEach(function(o){if(kapali[o.s])return;sayilar[o.k]=(sayilar[o.k]||0)+1;if(!GENEL[o.k]&&!o.g)sayilar.tumu++});
  [].forEach.call(document.querySelectorAll(".cip"),function(c){var s=c.querySelector(".say");if(s)s.textContent=sayilar[c.dataset.kat]||0});
 }
 

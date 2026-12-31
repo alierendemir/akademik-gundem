@@ -30,7 +30,18 @@ async function getir(url, { zaman = 25000, tur = "text", basliklar = {} } = {}) 
         headers: { "user-agent": UA, "accept-language": "tr-TR,tr;q=0.9", accept: "*/*", ...basliklar },
       });
       if (!r.ok) throw new Error("HTTP " + r.status);
-      return tur === "json" ? await r.json() : await r.text();
+      if (tur === "json") return await r.json();
+      const buf = new Uint8Array(await r.arrayBuffer());
+      let cs = ((r.headers.get("content-type") || "").match(/charset=([\w-]+)/i) || [])[1];
+      if (!cs) {
+        const bas = new TextDecoder("latin1").decode(buf.slice(0, 3000));
+        cs = (bas.match(/<meta[^>]+charset=["']?([\w-]+)/i) || bas.match(/encoding=["']([\w-]+)/i) || [])[1];
+      }
+      try {
+        return new TextDecoder(cs || "utf-8").decode(buf);
+      } catch {
+        return new TextDecoder("utf-8").decode(buf);
+      }
     } catch (e) {
       son = e;
       await bekle(1500);
@@ -270,20 +281,28 @@ async function resmiGazete(k, arsiv, simdi) {
         console.log(`\n--- resmigazete ${kod} ${ad.tur} (${bag.length})`);
         for (const b of bag.slice(0, 80)) console.log(" ", b.url, "|", b.metin.slice(0, 90), "|", b.once.slice(-60));
       }
+      let ilanSay = 0;
+      const kurumlar = [];
       for (const b of bag) {
         if (!/\.(pdf|htm)$/i.test(b.url) || !b.url.startsWith(RG)) continue;
-        if (/eskiler\/\d{4}\/\d{2}\/\d{8}\.htm$|-4\.htm$/.test(b.url)) continue;
-        const metin = b.metin;
+        if (/eskiler\/\d{4}\/\d{2}\/\d{8}\.(htm|pdf)$|-4\.htm$/.test(b.url)) continue;
+        const metin = b.metin.replace(/^[^0-9A-Za-zÇĞİÖŞÜçğıöşü]+/, "").trim();
         if (metin.length < 6) continue;
-        // ilan sayfasında bağlantı metni çoğu zaman kurum adıdır ("... Üniversitesi Rektörlüğünden")
-        const baglam = (b.once.split(/[–—]/).pop() || "") + " " + metin;
-        if (!RG_ILGI.test(baglam)) continue;
         if (ad.tur === "ilan") {
-          if (!/(üniversite|teknoloji enstitüsü|rektörlüğ)/i.test(metin)) continue;
-          sonuc.push({ baslik: metin.replace(/\s+/g, " ") + (/ilan/i.test(metin) ? "" : " · akademik personel ilanı"), url: b.url, tarih, ozet: `Resmî Gazete ${g}.${a}.${y} ilan bölümü`, yayin: "Resmî Gazete", kategori: "ilan" });
+          if (!/(üniversite|teknoloji enstitüsü|yükseköğretim kurulu|bilimler akademisi)/i.test(metin)) continue;
+          const kurum = metin.replace(/\s*(Rektörlüğünden|Başkanlığından)\s*:?\s*$/i, "").trim();
+          const ek = /Rektörlüğünden/i.test(metin) ? " Rektörlüğü ilanı" : " ilanı";
+          sonuc.push({ baslik: kurum + ek, url: b.url, tarih, ozet: `Resmî Gazete ${g}.${a}.${y}, Çeşitli İlanlar bölümü. İlan metni PDF olarak açılır.`, yayin: "Resmî Gazete", kategori: "ilan", grup: kod });
+          ilanSay++;
+          kurumlar.push(kurum);
         } else {
+          if (!RG_ILGI.test(metin)) continue;
           sonuc.push({ baslik: metin, url: b.url, tarih, ozet: `Resmî Gazete ${g}.${a}.${y}`, yayin: "Resmî Gazete", kategori: "kurum" });
         }
+      }
+      if (ad.tur === "ilan" && ilanSay) {
+        const ornek = kurumlar.slice(0, 4).join(", ");
+        sonuc.push({ baslik: `Resmî Gazete'de ${g}.${a}.${y} günü ${ilanSay} yükseköğretim kurumunun ilanı var`, url: ad.url, tarih: `${y}-${a}-${g}T07:01:00+03:00`, ozet: kisalt(`Çeşitli İlanlar bölümünde ilanı olan kurumlardan bazıları: ${ornek}${kurumlar.length > 4 ? " ve diğerleri" : ""}. Tek tek görmek için İlanlar bölümüne bak.`), yayin: "Resmî Gazete", kategori: "ilan", ozetMi: true });
       }
       await bekle(500);
     }
@@ -427,6 +446,7 @@ async function main() {
         if (o.etkilesim) kayit.etkilesim = o.etkilesim;
         if (!kayit.ozet && o.ozet) kayit.ozet = kisalt(o.ozet);
         if (o.dd) kayit.dd = true;
+        if (k.kategori !== "sosyal") kayit.kategori = kategoriBul(k, o);
       } else {
         yeni++;
         arsiv[id] = {
@@ -443,6 +463,8 @@ async function main() {
           sonGorulme: simdi,
           ...(o.etkilesim ? { etkilesim: o.etkilesim } : {}),
           ...(o.dd ? { dd: true } : {}),
+          ...(o.grup ? { grup: o.grup } : {}),
+          ...(o.ozetMi ? { ozetMi: true } : {}),
         };
       }
       sayi++;
@@ -453,6 +475,13 @@ async function main() {
   // Önceki çalışmada olup bu çalışmada süzülen kaynakları da durum dosyasında tut
   for (const [id, d] of Object.entries(durumEski.kaynaklar || {})) if (!durum.kaynaklar[id] && SADECE) durum.kaynaklar[id] = d;
 
+  // süzgeçlere artık uymayan eski kayıtları çıkar
+  const kaynakHaritasi = Object.fromEntries(KAYNAKLAR.map((k) => [k.id, k]));
+  for (const [id, o] of Object.entries(arsiv)) {
+    const k = kaynakHaritasi[o.kaynak];
+    if (!k) continue;
+    if ((k.sart && !k.sart.test(o.baslik)) || (k.haric && k.haric.test(o.baslik)) || (k.tur === "bsky" && !SOSYAL_ILGI.test(o.baslik))) delete arsiv[id];
+  }
   // eski kayıtları temizle
   for (const [id, o] of Object.entries(arsiv)) {
     const yas = simdi - Math.max(new Date(o.tarih).getTime(), o.kategori === "sosyal" ? 0 : o.ilk - 7 * GUN);
@@ -465,7 +494,7 @@ async function main() {
   const tekil = [];
   const gorulenBaslik = new Map();
   for (const o of liste) {
-    const n = normal(o.baslik).slice(0, 70);
+    const n = normal(o.baslik).slice(0, 70) + (o.grup ? "|" + o.grup : "");
     const ilk = gorulenBaslik.get(n);
     if (ilk) {
       ilk.diger = (ilk.diger || 0) + 1;
@@ -474,6 +503,8 @@ async function main() {
     const kopya = { id: o.id, b: o.baslik, u: o.url, o: o.ozet || undefined, y: o.yayin, k: o.kategori, t: o.tarih, s: o.kaynak };
     if (!o.tarihKaynak) kopya.tt = 1; // tarih ilk görülme anı
     if (o.etkilesim) kopya.e = o.etkilesim;
+    if (o.grup) kopya.g = 1; // Akademi akışında gizlenir, İlanlar bölümünde görünür
+    if (o.ozetMi) kopya.oz = 1;
     gorulenBaslik.set(n, kopya);
     tekil.push(kopya);
   }
