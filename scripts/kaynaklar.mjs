@@ -5,6 +5,10 @@
 const gn = (q) =>
   "https://news.google.com/rss/search?q=" + encodeURIComponent(q + " when:7d") + "&hl=tr&gl=TR&ceid=TR:tr";
 
+// Genel gündemde magazin, spor ve üçüncü sayfa haberlerini ayıklar.
+const MAGAZIN = /(?<![a-zçğıöşü])(survivor|magazin|ünlü (oyuncu|şarkıcı|isim)|dizisi|dizide|fragman|burç|transfer|galatasaray|fenerbahçe|beşiktaş|trabzonspor|maçı|maçta|maçın|derbi|gol |direksiyon|korkutan|dehşet|şok |olay yaratan|sosyal medyada gündem|kombin|sevgilisi|boşan|yangın|kaza|feci|dönme dolap|dalgalara|izleyenler|yürek ağız|tekne)/i;
+const MAGAZIN_YAYIN = /^(son dakika|onedio|sporx|fotomaç|fanatik|ajansspor|magazin|habertürk magazin|posta|takvim|mynet|sabah spor|ntv spor|a spor|haberler\.com|internethaber|ensonhaber|gazete duvar spor|beyazperde)/i;
+
 export const KAYNAKLAR = [
   // Resmî kurumlar (sayfa listesinden, kendi sitelerinden)
   { id: "yok-haber", ad: "YÖK", tur: "html", kategori: "kurum", url: "https://www.yok.gov.tr/tr/news", desen: /\/tr\/news\/[a-z0-9-]+-[A-Za-z0-9]{5}$/, detay: true },
@@ -34,10 +38,10 @@ export const KAYNAKLAR = [
   { id: "gn-kongre", ad: "Basın", tur: "rss", kategori: "firsat", url: gn('"bildiri çağrısı" OR "uluslararası kongre" OR sempozyum akademik'), sart: /(kongre|sempozyum|konferans|bildiri|çalıştay)/i },
 
   // Türkiye ve dünya gündemi (yayıncıların kendi RSS akışları ve Google Haberler'in öne çıkan başlıkları)
-  { id: "gn-turkiye", ad: "Basın", tur: "rss", kategori: "turkiye", genel: true, azami: 25, url: "https://news.google.com/rss/headlines/section/geo/T%C3%BCrkiye?hl=tr&gl=TR&ceid=TR:tr" },
-  { id: "gn-manset", ad: "Basın", tur: "rss", kategori: "turkiye", genel: true, azami: 25, url: "https://news.google.com/rss?hl=tr&gl=TR&ceid=TR:tr" },
+  { id: "gn-turkiye", ad: "Basın", tur: "rss", kategori: "turkiye", genel: true, azami: 30, haric: MAGAZIN, haricYayin: MAGAZIN_YAYIN, url: "https://news.google.com/rss/headlines/section/geo/T%C3%BCrkiye?hl=tr&gl=TR&ceid=TR:tr" },
+  { id: "aa-politika", ad: "Anadolu Ajansı", tur: "rss", kategori: "turkiye", genel: true, azami: 15, url: "https://www.aa.com.tr/tr/rss/default?cat=politika" },
   { id: "aa-guncel", ad: "Anadolu Ajansı", tur: "rss", kategori: "turkiye", genel: true, azami: 20, url: "https://www.aa.com.tr/tr/rss/default?cat=guncel" },
-  { id: "gn-dunya", ad: "Basın", tur: "rss", kategori: "dunya", genel: true, azami: 25, url: "https://news.google.com/rss/headlines/section/topic/WORLD?hl=tr&gl=TR&ceid=TR:tr" },
+  { id: "gn-dunya", ad: "Basın", tur: "rss", kategori: "dunya", genel: true, azami: 30, haric: MAGAZIN, haricYayin: MAGAZIN_YAYIN, url: "https://news.google.com/rss/headlines/section/topic/WORLD?hl=tr&gl=TR&ceid=TR:tr" },
   { id: "bbc-turkce", ad: "BBC Türkçe", tur: "rss", kategori: "dunya", genel: true, azami: 20, url: "https://feeds.bbci.co.uk/turkce/rss.xml" },
   { id: "dw-turkce", ad: "DW Türkçe", tur: "rss", kategori: "dunya", genel: true, azami: 20, url: "https://rss.dw.com/rdf/rss-tur-all" },
 

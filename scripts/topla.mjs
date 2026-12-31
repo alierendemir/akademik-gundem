@@ -234,7 +234,7 @@ async function htmlKaynak(k, arsiv, simdi) {
       denendi = true;
       try {
         const d = metaOku(await getir(o.url, { zaman: 20000 }));
-        if (d.tarih && tarihCoz(d.tarih)) tarih = d.tarih;
+        if (!tarih) tarih = d.tarih;
         ozet = d.ozet;
         if (d.baslik && d.baslik.length > baslik.length && !/^(YÖK|TÜBİTAK|ÜAK)$/i.test(d.baslik)) baslik = d.baslik.replace(/\s*[|–-]\s*(T\.C\.|Yükseköğretim Kurulu|TÜBİTAK|Üniversitelerarası Kurul).*$/i, "");
       } catch (e) {
@@ -244,6 +244,10 @@ async function htmlKaynak(k, arsiv, simdi) {
     }
     sonuc.push({ baslik, url: o.url, tarih, ozet, yayin: k.ad, dd: denendi || !!(eski && eski.dd) });
   }
+  // sitenin genel açıklaması her sayfada aynıysa özet değildir
+  const sayac = {};
+  for (const o of sonuc) if (o.ozet) sayac[o.ozet] = (sayac[o.ozet] || 0) + 1;
+  for (const o of sonuc) if (o.ozet && (sayac[o.ozet] >= 3 || /ilgili kuruluşudur\.?$/.test(o.ozet))) o.ozet = "";
   return sonuc;
 }
 
@@ -434,6 +438,7 @@ async function main() {
       if (k.tur === "rss" && !k.genel && !ILGI.test(o.baslik)) continue;
       if (k.sart && !k.sart.test(o.baslik)) continue;
       if (k.haric && k.haric.test(o.baslik)) continue;
+      if (k.haricYayin && k.haricYayin.test(o.yayin || "")) continue;
       const id = kimlik(o.url);
       const kayit = arsiv[id];
       const tarih = makulTarih(tarihCoz(o.tarih), simdi);
@@ -457,7 +462,7 @@ async function main() {
           yayin: (o.yayin || k.ad).slice(0, 60),
           kaynak: k.id,
           kategori: kategoriBul(k, o),
-          tarih: (tarih || new Date(simdi)).toISOString(),
+          tarih: (tarih || new Date(k.tur === "html" && !durumEski.kaynaklar?.[k.id]?.sonBasari ? simdi - 60 * GUN : simdi)).toISOString(),
           tarihKaynak: !!tarih,
           ilk: simdi,
           sonGorulme: simdi,
@@ -476,11 +481,12 @@ async function main() {
   for (const [id, d] of Object.entries(durumEski.kaynaklar || {})) if (!durum.kaynaklar[id] && SADECE) durum.kaynaklar[id] = d;
 
   // süzgeçlere artık uymayan eski kayıtları çıkar
+    // kaynak listesinden çıkarılan kaynakların kayıtlarını da sil
   const kaynakHaritasi = Object.fromEntries(KAYNAKLAR.map((k) => [k.id, k]));
   for (const [id, o] of Object.entries(arsiv)) {
     const k = kaynakHaritasi[o.kaynak];
-    if (!k) continue;
-    if ((k.sart && !k.sart.test(o.baslik)) || (k.haric && k.haric.test(o.baslik)) || (k.tur === "bsky" && !SOSYAL_ILGI.test(o.baslik))) delete arsiv[id];
+    if (!k) { delete arsiv[id]; continue; }
+    if ((k.sart && !k.sart.test(o.baslik)) || (k.haric && k.haric.test(o.baslik)) || (k.haricYayin && k.haricYayin.test(o.yayin || "")) || (k.tur === "bsky" && !SOSYAL_ILGI.test(o.baslik))) delete arsiv[id];
   }
   // eski kayıtları temizle
   for (const [id, o] of Object.entries(arsiv)) {
