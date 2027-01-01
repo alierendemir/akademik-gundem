@@ -1,201 +1,201 @@
 {
- "guncelleme": "2027-01-01T11:47:06.019Z",
+ "guncelleme": "2027-01-01T19:45:02.411Z",
  "kaynaklar": {
   "yok-haber": {
    "ad": "YÖK",
    "durum": "tamam",
    "sayi": 15,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 2400
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 2977
   },
   "yok-duyuru": {
    "ad": "YÖK",
    "durum": "tamam",
    "sayi": 15,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 2341
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 3098
   },
   "uak-haber": {
    "ad": "ÜAK",
    "durum": "tamam",
    "sayi": 15,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 2035
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 3353
   },
   "uak-duyuru": {
    "ad": "ÜAK",
    "durum": "tamam",
    "sayi": 15,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 1810
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 3218
   },
   "tubitak-duyuru": {
    "ad": "TÜBİTAK",
    "durum": "tamam",
    "sayi": 18,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 1669
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 3274
   },
   "tubitak-haber": {
    "ad": "TÜBİTAK",
    "durum": "tamam",
    "sayi": 18,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 1414
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 3018
   },
   "resmigazete": {
    "ad": "Resmî Gazete",
    "durum": "tamam",
    "sayi": 166,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 9494
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 11689
   },
   "gn-yok": {
    "ad": "Basın",
    "durum": "tamam",
-   "sayi": 100,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 758
+   "sayi": 99,
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 2133
   },
   "gn-rektor": {
    "ad": "Basın",
    "durum": "tamam",
-   "sayi": 23,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 350
+   "sayi": 22,
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 1795
   },
   "gn-akademisyen": {
    "ad": "Basın",
    "durum": "tamam",
-   "sayi": 100,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 442
+   "sayi": 99,
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 1611
   },
   "gn-docentlik": {
    "ad": "Basın",
    "durum": "tamam",
    "sayi": 65,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 337
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 1307
   },
   "gn-tubitak": {
    "ad": "Basın",
    "durum": "tamam",
-   "sayi": 94,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 361
+   "sayi": 95,
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 1092
   },
   "gn-ozgurluk": {
    "ad": "Basın",
    "durum": "tamam",
    "sayi": 1,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 165
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 650
   },
   "gn-maas": {
    "ad": "Basın",
    "durum": "tamam",
-   "sayi": 60,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 354
+   "sayi": 65,
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 586
   },
   "gn-ilan-ogretim-uyesi": {
    "ad": "Basın",
    "durum": "tamam",
-   "sayi": 63,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 291
+   "sayi": 75,
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 357
   },
   "gn-ilan-arastirma": {
    "ad": "Basın",
    "durum": "tamam",
-   "sayi": 20,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 212
+   "sayi": 22,
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 235
   },
   "gn-cagri": {
    "ad": "Basın",
    "durum": "tamam",
-   "sayi": 9,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 246
+   "sayi": 8,
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 219
   },
   "gn-ab": {
    "ad": "Basın",
    "durum": "tamam",
    "sayi": 2,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 240
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 176
   },
   "gn-kongre": {
    "ad": "Basın",
    "durum": "tamam",
    "sayi": 0,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 241
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 194
   },
   "gn-turkiye": {
    "ad": "Basın",
    "durum": "tamam",
    "sayi": 27,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 543
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 448
   },
   "aa-guncel": {
    "ad": "Anadolu Ajansı",
    "durum": "tamam",
    "sayi": 20,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 2167
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 3075
   },
   "gn-dunya": {
    "ad": "Basın",
    "durum": "tamam",
-   "sayi": 24,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 54
+   "sayi": 27,
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 353
   },
   "bbc-turkce": {
    "ad": "BBC Türkçe",
    "durum": "tamam",
    "sayi": 16,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 192
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 269
   },
   "dw-turkce": {
    "ad": "DW Türkçe",
    "durum": "tamam",
    "sayi": 15,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 450
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 557
   },
   "bsky-yok": {
    "ad": "Bluesky",
    "durum": "tamam",
    "sayi": 0,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 461
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 387
   },
   "bsky-akademisyen": {
    "ad": "Bluesky",
    "durum": "tamam",
    "sayi": 1,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 311
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 238
   },
   "bsky-universite": {
    "ad": "Bluesky",
    "durum": "tamam",
    "sayi": 3,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 407
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 164
   },
   "bsky-docentlik": {
    "ad": "Bluesky",
    "durum": "tamam",
    "sayi": 2,
-   "sonBasari": "2027-01-01T11:47:06.019Z",
-   "ms": 265
+   "sonBasari": "2027-01-01T19:45:02.411Z",
+   "ms": 209
   }
  }
 }
